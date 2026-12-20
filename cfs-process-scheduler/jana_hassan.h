@@ -1,13 +1,4 @@
-// OWNER: Jana Hassan
-// RB structure + insert (Node, NIL, less, insert, insertFixup, rotations)
-#pragma once
 
-// ======================= RED-BLACK TREE =======================
-// ---------------------------------------------------------------
-// OWNER: Jana Hassan (structure + insert)
-// Be ready to explain: the 3 RB rules, why new nodes are red,
-// the NIL sentinel, and the ordering in less()
-// ---------------------------------------------------------------
 struct Node {
     Process* p;
     Node *l, *r, *par;
@@ -55,27 +46,13 @@ public:
         return z;
     }
 
-    // OWNER: Kareem Youssef (delete + extract min)
-    Process* extractMin();
-    void remove(Node* z);
-
-    // OWNER: Jana Khaled (testing + visuals)
-    void print() const;
-    bool valid() const;
-
-    // GUI ADDITION: export the tree shape for drawing (in-order x, depth y)
-    void snapshot(vector<VizNode>& out) const;
-
 private:
-    void snapRec(Node* n, int depth, int parent, vector<VizNode>& out, int& counter) const;
     void destroy(Node* n) {
         if (n == NIL) return;
         destroy(n->l);
         destroy(n->r);
         delete n;
     }
-    // OWNER: Kareem Youssef
-    Node* minimum(Node* x) const;
     // OWNER: Jana Hassan (rotations)
     void rotateLeft(Node* x) {
         Node* y = x->r;
@@ -99,8 +76,6 @@ private:
         y->r = x;
         x->par = y;
     }
-    // OWNER: Kareem Youssef
-    void transplant(Node* u, Node* v);
     // OWNER: Jana Hassan (the 3 insert cases, by uncle's color)
     void insertFixup(Node* z) {
         while (z->par->red) {
@@ -134,9 +109,4 @@ private:
         }
         root->red = false;
     }
-    // OWNER: Kareem Youssef (the 4 fixup cases)
-    void deleteFixup(Node* x);
-    // OWNER: Jana Khaled
-    int check(Node* n, bool& ok) const;
-    void printRec(Node* n, int depth) const;
 };
