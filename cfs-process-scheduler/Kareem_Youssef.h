@@ -10,108 +10,110 @@
 // removes the leftmost node and returns its process
 inline Process* RBTree::extractMin() {
     if (leftmost == NIL) return nullptr;
-    Process* p = leftmost->p;
+    Process* extractedProcess = leftmost->p;
     remove(leftmost);
-    return p;
+    return extractedProcess;
 }
 
-inline void RBTree::remove(Node* z) {
+inline void RBTree::remove(Node* nodeToDelete) {
     // update cached leftmost BEFORE structure changes
-    if (z == leftmost) leftmost = (z->r != NIL) ? minimum(z->r) : z->par;
-    Node *y = z, *x;
-    bool yOrigRed = y->red;
-    if (z->l == NIL) {
-        x = z->r;
-        transplant(z, z->r);
-    } else if (z->r == NIL) {
-        x = z->l;
-        transplant(z, z->l);
+    if (nodeToDelete == leftmost)
+        leftmost = (nodeToDelete->r != NIL) ? minimum(nodeToDelete->r) : nodeToDelete->par;
+    Node* splicedNode = nodeToDelete;
+    Node* replacementNode;
+    bool splicedNodeWasRed = splicedNode->red;
+    if (nodeToDelete->l == NIL) {
+        replacementNode = nodeToDelete->r;
+        transplant(nodeToDelete, nodeToDelete->r);
+    } else if (nodeToDelete->r == NIL) {
+        replacementNode = nodeToDelete->l;
+        transplant(nodeToDelete, nodeToDelete->l);
     } else {
-        y = minimum(z->r);
-        yOrigRed = y->red;
-        x = y->r;
-        if (y->par == z) x->par = y;
+        splicedNode = minimum(nodeToDelete->r);
+        splicedNodeWasRed = splicedNode->red;
+        replacementNode = splicedNode->r;
+        if (splicedNode->par == nodeToDelete) replacementNode->par = splicedNode;
         else {
-            transplant(y, y->r);
-            y->r = z->r;
-            y->r->par = y;
+            transplant(splicedNode, splicedNode->r);
+            splicedNode->r = nodeToDelete->r;
+            splicedNode->r->par = splicedNode;
         }
-        transplant(z, y);
-        y->l = z->l;
-        y->l->par = y;
-        y->red = z->red;
+        transplant(nodeToDelete, splicedNode);
+        splicedNode->l = nodeToDelete->l;
+        splicedNode->l->par = splicedNode;
+        splicedNode->red = nodeToDelete->red;
     }
-    if (!yOrigRed) deleteFixup(x);
-    delete z;
+    if (!splicedNodeWasRed) deleteFixup(replacementNode);
+    delete nodeToDelete;
     sz--;
 }
 
 // OWNER: Kareem Youssef
-inline Node* RBTree::minimum(Node* x) const {
-    while (x->l != NIL) x = x->l;
-    return x;
+inline Node* RBTree::minimum(Node* current) const {
+    while (current->l != NIL) current = current->l;
+    return current;
 }
 
 // OWNER: Kareem Youssef
-inline void RBTree::transplant(Node* u, Node* v) {
-    if (u->par == NIL) root = v;
-    else if (u == u->par->l) u->par->l = v;
-    else u->par->r = v;
-    v->par = u->par;  // intentionally also for v == NIL
+inline void RBTree::transplant(Node* oldNode, Node* replacementNode) {
+    if (oldNode->par == NIL) root = replacementNode;
+    else if (oldNode == oldNode->par->l) oldNode->par->l = replacementNode;
+    else oldNode->par->r = replacementNode;
+    replacementNode->par = oldNode->par;  // intentionally also for replacementNode == NIL
 }
 
 // OWNER: Kareem Youssef (the 4 fixup cases)
-inline void RBTree::deleteFixup(Node* x) {
-    while (x != root && !x->red) {
-        if (x == x->par->l) {
-            Node* w = x->par->r;
-            if (w->red) {
-                w->red = false;
-                x->par->red = true;
-                rotateLeft(x->par);
-                w = x->par->r;
+inline void RBTree::deleteFixup(Node* current) {
+    while (current != root && !current->red) {
+        if (current == current->par->l) {
+            Node* sibling = current->par->r;
+            if (sibling->red) {
+                sibling->red = false;
+                current->par->red = true;
+                rotateLeft(current->par);
+                sibling = current->par->r;
             }
-            if (!w->l->red && !w->r->red) {
-                w->red = true;
-                x = x->par;
+            if (!sibling->l->red && !sibling->r->red) {
+                sibling->red = true;
+                current = current->par;
             } else {
-                if (!w->r->red) {
-                    w->l->red = false;
-                    w->red = true;
-                    rotateRight(w);
-                    w = x->par->r;
+                if (!sibling->r->red) {
+                    sibling->l->red = false;
+                    sibling->red = true;
+                    rotateRight(sibling);
+                    sibling = current->par->r;
                 }
-                w->red = x->par->red;
-                x->par->red = false;
-                w->r->red = false;
-                rotateLeft(x->par);
-                x = root;
+                sibling->red = current->par->red;
+                current->par->red = false;
+                sibling->r->red = false;
+                rotateLeft(current->par);
+                current = root;
             }
         } else {
-            Node* w = x->par->l;
-            if (w->red) {
-                w->red = false;
-                x->par->red = true;
-                rotateRight(x->par);
-                w = x->par->l;
+            Node* sibling = current->par->l;
+            if (sibling->red) {
+                sibling->red = false;
+                current->par->red = true;
+                rotateRight(current->par);
+                sibling = current->par->l;
             }
-            if (!w->l->red && !w->r->red) {
-                w->red = true;
-                x = x->par;
+            if (!sibling->l->red && !sibling->r->red) {
+                sibling->red = true;
+                current = current->par;
             } else {
-                if (!w->l->red) {
-                    w->r->red = false;
-                    w->red = true;
-                    rotateLeft(w);
-                    w = x->par->l;
+                if (!sibling->l->red) {
+                    sibling->r->red = false;
+                    sibling->red = true;
+                    rotateLeft(sibling);
+                    sibling = current->par->l;
                 }
-                w->red = x->par->red;
-                x->par->red = false;
-                w->l->red = false;
-                rotateRight(x->par);
-                x = root;
+                sibling->red = current->par->red;
+                current->par->red = false;
+                sibling->l->red = false;
+                rotateRight(current->par);
+                current = root;
             }
         }
     }
-    x->red = false;
+    current->red = false;
 }
