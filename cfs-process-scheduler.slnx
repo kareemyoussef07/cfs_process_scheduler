@@ -1,0 +1,6 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="cfs-process-scheduler/cfs-process-scheduler.vcxproj" Id="40e41ab9-7eba-4d83-9f40-f375812f5bca" />
+</Solution>
