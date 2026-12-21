@@ -1,15 +1,9 @@
 // OWNER: Karim Wael
-// CFS scheduler (Process, PRIO_TO_WEIGHT, runCFS)
-// Included twice by cfs_core.h: first for Process / weights, later for runCFS.
+
 
 #ifndef KARIM_WAEL_TYPES
 #define KARIM_WAEL_TYPES
 
-// ---------------------------------------------------------------
-// OWNER: Karim Wael (CFS scheduler)
-// Be ready to explain: nice -> weight, and why nice 0 = 1024
-// ---------------------------------------------------------------
-// Linux prio_to_weight table, index = nice + 20 (nice 0 -> 1024)
 static const int PRIO_TO_WEIGHT[40] = {
     88761, 71755, 56483, 46273, 36291, 29154, 23254, 18705, 14949, 11916,
     9548,  7620,  6100,  4904,  3906,  3121,  2501,  1991,  1586,  1277,
@@ -31,14 +25,7 @@ struct Process {
 #ifndef KARIM_WAEL_RUNCFS
 #define KARIM_WAEL_RUNCFS
 
-// ======================= CFS SCHEDULER =======================
-// ---------------------------------------------------------------
-// OWNER: Karim Wael (scheduler loop)
-// Be ready to explain: vruntime, the slice formula, min_vruntime,
-// and the first 3 trace lines with real numbers
-// Data flow: arrives -> insert by vruntime -> leftmost runs ->
-//            vruntime grows -> reinserted or finished
-// ---------------------------------------------------------------
+
 inline Metrics runCFS(vector<Process>& ps, bool verbose, double latency = 20, int minGran = 4, Trace* tr = nullptr) {
     sort(ps.begin(), ps.end(), [](auto& a, auto& b) { return a.arrival < b.arrival; });
     RBTree tree;
@@ -48,7 +35,7 @@ inline Metrics runCFS(vector<Process>& ps, bool verbose, double latency = 20, in
     string gantt;
 
     while (done < n) {
-        // admit arrivals; new tasks start at min_vruntime so they don't starve others
+
         while (next < n && ps[next].arrival <= time) {
             Process& p = ps[next++];
             p.vruntime = max(p.vruntime, minVruntime);
@@ -57,7 +44,7 @@ inline Metrics runCFS(vector<Process>& ps, bool verbose, double latency = 20, in
             if (verbose) cout << "[t=" << time << "] " << p.name << " arrives (vr=" << p.vruntime << ")\n";
             if (tr) snap(tr, time, p.name + " arrives and is inserted with vruntime " + f1(p.vruntime), tree, "", minVruntime);
         }
-        if (tree.empty()) {  // CPU idle: jump to next arrival
+        if (tree.empty()) { 
             time = ps[next].arrival;
             continue;
         }
