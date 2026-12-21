@@ -6,9 +6,9 @@ struct Node {
 
 class RBTree {
 public:
-    Node* NIL;       // sentinel (always black)
+    Node* NIL;
     Node* root;
-    Node* leftmost;  // cached minimum -> O(1) getMin
+    Node* leftmost;  
     int sz = 0;
 
     RBTree() {
@@ -18,7 +18,6 @@ public:
     }
     ~RBTree() { destroy(root); delete NIL; }
 
-    // order by vruntime, tie-break by pid
     static bool less(const Process* a, const Process* b) {
         if (a->vruntime != b->vruntime) return a->vruntime < b->vruntime;
         return a->pid < b->pid;
@@ -71,7 +70,7 @@ Node* insert(Process* p) {
 void insertFixup(Node* z) {
     while (z->par->red) {
         if (z->par == z->par->par->l) {
-            Node* y = z->par->par->r;  // uncle
+            Node* y = z->par->par->r; 
             if (y->red) {
                 z->par->red = false;
                 y->red = false;
