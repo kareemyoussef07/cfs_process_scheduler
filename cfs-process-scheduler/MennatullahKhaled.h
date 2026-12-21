@@ -1,13 +1,7 @@
 // OWNER: Menna Khaled
-// Baseline + metrics (runRR, computeMetrics, printProcTable, printMetrics, main input)
 #pragma once
 
-// ======================= METRICS =======================
-// ---------------------------------------------------------------
-// OWNER: Menna Khaled (baseline + metrics)
-// Be ready to explain: wait = turnaround - burst, turnaround =
-// finish - arrival, response = first run - arrival
-// ---------------------------------------------------------------
+
 struct Metrics {
     double avgWait = 0, avgTurn = 0, avgResp = 0;
     int ctxSwitches = 0;
@@ -41,8 +35,6 @@ inline void printProcTable(const vector<Process>& ps, const string& title) {
     }
 }
 
-// ======================= ROUND ROBIN (baseline) =======================
-// OWNER: Menna Khaled
 inline Metrics runRR(vector<Process>& ps, int quantum = 4, vector<Seg>* ganttOut = nullptr) {
     sort(ps.begin(), ps.end(), [](auto& a, auto& b) { return a.arrival < b.arrival; });
     int n = ps.size(), next = 0, done = 0, time = 0, cs = 0, lastPid = -1;
