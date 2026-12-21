@@ -1,13 +1,6 @@
 // OWNER: Kareem Youssef
-// RB delete (remove, deleteFixup, transplant, minimum, extractMin, leftmost)
 #pragma once
 
-// ---------------------------------------------------------------
-// OWNER: Kareem Youssef (delete + extract min)
-// Be ready to explain: the 3 delete cases, the successor idea,
-// why fixup runs only when a black node is removed, 4 fixup cases
-// ---------------------------------------------------------------
-// removes the leftmost node and returns its process
 inline Process* RBTree::extractMin() {
     if (leftmost == NIL) return nullptr;
     Process* extractedProcess = leftmost->p;
@@ -16,7 +9,6 @@ inline Process* RBTree::extractMin() {
 }
 
 inline void RBTree::remove(Node* nodeToDelete) {
-    // update cached leftmost BEFORE structure changes
     if (nodeToDelete == leftmost)
         leftmost = (nodeToDelete->r != NIL) ? minimum(nodeToDelete->r) : nodeToDelete->par;
     Node* splicedNode = nodeToDelete;
@@ -48,21 +40,18 @@ inline void RBTree::remove(Node* nodeToDelete) {
     sz--;
 }
 
-// OWNER: Kareem Youssef
 inline Node* RBTree::minimum(Node* current) const {
     while (current->l != NIL) current = current->l;
     return current;
 }
 
-// OWNER: Kareem Youssef
 inline void RBTree::transplant(Node* oldNode, Node* replacementNode) {
     if (oldNode->par == NIL) root = replacementNode;
     else if (oldNode == oldNode->par->l) oldNode->par->l = replacementNode;
     else oldNode->par->r = replacementNode;
-    replacementNode->par = oldNode->par;  // intentionally also for replacementNode == NIL
+    replacementNode->par = oldNode->par; 
 }
 
-// OWNER: Kareem Youssef (the 4 fixup cases)
 inline void RBTree::deleteFixup(Node* current) {
     while (current != root && !current->red) {
         if (current == current->par->l) {
